@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrewAI Starter — Learn Agentic AI</title>
+<style>
+  :root {
+    --bg: #F0EEE6;
+    --surface: #FAF9F5;
+    --surface-2: #FFFFFF;
+    --ink: #191917;
+    --ink-soft: #57544C;
+    --ink-faint: #8A867C;
+    --accent: #D97757;
+    --accent-deep: #BF5F3F;
+    --accent-soft: #F5E5DE;
+    --ok: #6A8D73;
+    --ok-soft: #E7EEE8;
+    --code-bg: #262624;
+    --code-ink: #EDEAE2;
+    --border: #E3E0D6;
+    --radius: 14px;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.65; }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* ---------- header ---------- */
+  header { padding: 64px 0 36px; text-align: center; }
+  .spark { font-size: 30px; color: var(--accent); letter-spacing: 2px; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 14px 0 14px; }
+  .sub { color: var(--ink-soft); font-size: 17px; max-width: 560px; margin: 0 auto; }
+  .badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .badge { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--ink-soft); }
+  .badge b { color: var(--accent-deep); font-weight: 600; }
+
+  /* ---------- tabs ---------- */
+  nav { position: sticky; top: 0; z-index: 50; background: var(--bg); padding: 14px 0 12px; border-bottom: 1px solid var(--border); }
+  .tabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .tab { border: 1px solid transparent; background: transparent; color: var(--ink-soft); font-family: var(--sans); font-size: 14.5px; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: all .18s ease; }
+  .tab:hover { background: var(--surface); }
+  .tab.active { background: var(--ink); color: var(--surface); }
+  .tab .num { display: inline-block; font-size: 11px; background: var(--accent); color: #fff; border-radius: 999px; width: 17px; height: 17px; line-height: 17px; text-align: center; margin-right: 6px; vertical-align: 1px; }
+  .tab.active .num { background: var(--accent); }
+
+  main section.panel { display: none; padding-top: 40px; animation: fade .35s ease; }
+  main section.panel.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h2 { font-family: var(--serif); font-weight: 500; font-size: 28px; margin-bottom: 6px; }
+  h3 { font-family: var(--serif); font-weight: 500; font-size: 20px; margin: 30px 0 10px; }
+  .lede { color: var(--ink-soft); font-size: 16.5px; margin-bottom: 26px; max-width: 640px; }
+  p { margin-bottom: 14px; }
+  .panel > p, .panel .prose { max-width: 680px; }
+
+  /* ---------- concept cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0 8px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 16px; cursor: pointer; transition: all .18s ease; position: relative; }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(25,25,23,.06); }
+  .card.open { background: var(--surface-2); border-color: var(--accent); }
+  .card .glyph { font-size: 22px; }
+  .card h4 { font-family: var(--mono); font-size: 15px; margin: 8px 0 2px; color: var(--accent-deep); }
+  .card .human { font-size: 13px; color: var(--ink-faint); }
+  .card-detail { grid-column: 1 / -1; background: var(--surface-2); border: 1px solid var(--accent); border-radius: var(--radius); padding: 18px 20px; font-size: 15px; color: var(--ink-soft); display: none; animation: fade .25s ease; }
+  .card-detail.show { display: block; }
+  .card-detail b { color: var(--ink); }
+  .hint { font-size: 13px; color: var(--ink-faint); font-style: italic; }
+
+  /* ---------- setup steps ---------- */
+  .steps { counter-reset: step; margin: 20px 0; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px 20px 66px; margin-bottom: 14px; position: relative; }
+  .step::before { counter-increment: step; content: counter(step); position: absolute; left: 20px; top: 20px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .step h4 { font-size: 16px; margin-bottom: 6px; }
+  .step p { font-size: 14.5px; color: var(--ink-soft); margin-bottom: 10px; }
+
+  /* ---------- code ---------- */
+  .codebox { position: relative; margin: 14px 0 18px; }
+  pre { background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.6; }
+  .copy { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.08); color: #C9C5BA; border: 1px solid rgba(255,255,255,.15); border-radius: 8px; font-size: 12px; padding: 4px 10px; cursor: pointer; font-family: var(--sans); transition: all .15s; }
+  .copy:hover { background: rgba(255,255,255,.18); color: #fff; }
+  .copy.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+  code.inline { font-family: var(--mono); font-size: .88em; background: var(--accent-soft); color: var(--accent-deep); padding: 1px 6px; border-radius: 6px; }
+  .c-kw { color: #E88B6C; } .c-str { color: #A8C687; } .c-com { color: #8A867C; font-style: italic; } .c-fn { color: #8FBFDC; }
+
+  /* annotated code lines */
+  .annotated { background: var(--code-bg); border-radius: 12px; padding: 14px 0; font-family: var(--mono); font-size: 13.5px; line-height: 1.62; overflow-x: auto; margin: 14px 0 18px; }
+  .aline { padding: 0 18px; color: var(--code-ink); white-space: pre; }
+  .aline.hot { cursor: pointer; background: rgba(217,119,87,.10); border-left: 3px solid var(--accent); transition: background .15s; }
+  .aline.hot:hover { background: rgba(217,119,87,.22); }
+  .aline.hot::after { content: " ⓘ"; color: var(--accent); }
+  .anote { display: none; margin: 0 18px; padding: 10px 14px; background: #33322F; border-left: 3px solid var(--accent); color: #D8D4C8; font-family: var(--sans); font-size: 13.5px; white-space: normal; border-radius: 0 8px 8px 0; }
+  .anote.show { display: block; animation: fade .2s ease; }
+
+  /* ---------- pipeline ---------- */
+  .pipeline { display: flex; align-items: stretch; justify-content: center; gap: 0; margin: 28px 0 10px; flex-wrap: wrap; }
+  .node { background: var(--surface-2); border: 2px solid var(--border); border-radius: var(--radius); padding: 16px 18px; width: 168px; text-align: center; cursor: pointer; transition: all .2s ease; }
+  .node:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 20px rgba(25,25,23,.08); }
+  .node.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .node .glyph { font-size: 26px; }
+  .node h4 { font-size: 15px; margin-top: 6px; }
+  .node .out { font-size: 12px; color: var(--ink-faint); margin-top: 3px; }
+  .arrow { display: flex; align-items: center; padding: 0 8px; color: var(--accent); font-size: 22px; position: relative; }
+  .arrow span { font-size: 11px; color: var(--ink-faint); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -170%); white-space: nowrap; font-family: var(--mono); }
+  .node-detail { background: var(--surface-2); border: 1px solid var(--accent); border-radius: var(--radius); padding: 20px 22px; margin: 16px auto 0; max-width: 680px; display: none; font-size: 14.5px; }
+  .node-detail.show { display: block; animation: fade .25s ease; }
+  .node-detail .tag { display: inline-block; font-family: var(--mono); font-size: 12px; background: var(--accent-soft); color: var(--accent-deep); border-radius: 6px; padding: 2px 8px; margin: 0 6px 8px 0; }
+  .node-detail dt { font-weight: 600; font-size: 13px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .05em; margin-top: 12px; }
+  .node-detail dd { margin: 2px 0 0; color: var(--ink-soft); }
+  .runbtn { display: block; margin: 22px auto 0; background: var(--ink); color: var(--surface); border: none; border-radius: 999px; padding: 11px 26px; font-size: 15px; font-family: var(--sans); cursor: pointer; transition: all .2s; }
+  .runbtn:hover { background: var(--accent-deep); }
+
+  /* ---------- experiments checklist ---------- */
+  .experiments { margin: 16px 0; }
+  .exp { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; transition: all .18s; }
+  .exp:hover { border-color: var(--accent); }
+  .exp.done { background: var(--ok-soft); border-color: var(--ok); }
+  .exp .box { flex: none; width: 22px; height: 22px; border: 2px solid var(--ink-faint); border-radius: 6px; margin-top: 2px; display: flex; align-items: center; justify-content: center; color: transparent; font-size: 14px; transition: all .18s; }
+  .exp.done .box { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .exp p { margin: 0; font-size: 14.5px; }
+  .exp .why { color: var(--ink-faint); font-size: 13px; }
+  .progress { font-size: 13px; color: var(--ink-faint); margin-bottom: 10px; }
+
+  /* ---------- accordion ---------- */
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  summary { padding: 14px 18px; cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; position: relative; }
+  summary::after { content: "+"; position: absolute; right: 18px; color: var(--accent); font-size: 18px; }
+  details[open] summary::after { content: "−"; }
+  details .body { padding: 0 18px 16px; font-size: 14.5px; color: var(--ink-soft); }
+
+  .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; padding: 14px 18px; margin: 20px 0; font-size: 14.5px; max-width: 680px; }
+  .callout.green { background: var(--ok-soft); border-left-color: var(--ok); }
+
+  table { border-collapse: collapse; width: 100%; margin: 18px 0; font-size: 14.5px; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-2); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-faint); }
+  td code { font-family: var(--mono); font-size: .88em; color: var(--accent-deep); }
+
+  footer { text-align: center; color: var(--ink-faint); font-size: 13px; margin-top: 70px; }
+  .footnav { display: flex; justify-content: space-between; margin-top: 44px; }
+  .fbtn { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 9px 20px; font-size: 14px; cursor: pointer; font-family: var(--sans); color: var(--ink); transition: all .18s; }
+  .fbtn:hover { border-color: var(--accent); color: var(--accent-deep); }
+  @media (max-width: 640px) { .arrow { transform: rotate(90deg); padding: 6px 0; } .pipeline { flex-direction: column; align-items: center; gap: 4px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="spark">✳</div>
+  <h1>Learn Agentic AI with CrewAI</h1>
+  <p class="sub">A tiny, fully-local starter project. Build a single AI agent, then grow it into a collaborating crew — no API keys, no cost.</p>
+  <div class="badges">
+    <span class="badge">Runs <b>100% locally</b> via Ollama</span>
+    <span class="badge">Python 3.10 – 3.13</span>
+    <span class="badge">CrewAI <b>1.x</b></span>
+  </div>
+</header>
+
+<nav>
+  <div class="tabs">
+    <button class="tab active" data-panel="overview">Concepts</button>
+    <button class="tab" data-panel="setup">Setup</button>
+    <button class="tab" data-panel="stage1"><span class="num">1</span>Single Agent</button>
+    <button class="tab" data-panel="stage2"><span class="num">2</span>Multi-Agent</button>
+    <button class="tab" data-panel="next">Next Steps</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ================= CONCEPTS ================= -->
+<section class="panel active" id="overview">
+  <h2>What is “agentic AI” anyway?</h2>
+  <p class="lede">A plain LLM answers one prompt and stops. An <b>agent</b> is an LLM wrapped in a loop with a persona, a goal, and (optionally) tools — it can reason step by step, decide what to do next, and keep working until the goal is met.</p>
+  <p class="prose">CrewAI's mental model maps onto a human team. <span class="hint">Tap each card to unpack it.</span></p>
+
+  <div class="cards" id="conceptCards">
+    <div class="card" data-key="agent"><div class="glyph">🧑‍💼</div><h4>Agent</h4><div class="human">a team member</div></div>
+    <div class="card" data-key="task"><div class="glyph">🎫</div><h4>Task</h4><div class="human">a work ticket</div></div>
+    <div class="card" data-key="crew"><div class="glyph">👥</div><h4>Crew</h4><div class="human">the team</div></div>
+    <div class="card" data-key="process"><div class="glyph">🔁</div><h4>Process</h4><div class="human">the workflow</div></div>
+    <div class="card" data-key="context"><div class="glyph">🤝</div><h4>context</h4><div class="human">the hand-off</div></div>
+    <div class="card-detail" id="conceptDetail"></div>
+  </div>
+
+  <div class="callout">💡 <b>The big insight of this whole project:</b> agents aren't special models. Every agent you'll build uses the <i>same</i> local model — only the persona and task wrapped around it change. Personas steer behaviour.</div>
+
+  <div class="footnav"><span></span><button class="fbtn" onclick="go('setup')">Set up your machine →</button></div>
+</section>
+
+<!-- ================= SETUP ================= -->
+<section class="panel" id="setup">
+  <h2>Setup — about 10 minutes, one time</h2>
+  <p class="lede">Everything runs on your own machine. No API keys needed.</p>
+
+  <div class="steps">
+    <div class="step">
+      <h4>Install Ollama</h4>
+      <p>Download from <b>ollama.com</b> and install. It runs a local LLM server at <code class="inline">http://localhost:11434</code>.</p>
+    </div>
+    <div class="step">
+      <h4>Pull a small model (~2 GB)</h4>
+      <div class="codebox"><pre>ollama pull llama3.2</pre><button class="copy">Copy</button></div>
+    </div>
+    <div class="step">
+      <h4>Create a Python environment &amp; install CrewAI</h4>
+      <div class="codebox"><pre>python -m venv .venv
+<span class="c-com"># Windows:</span>
+.venv\Scripts\activate
+<span class="c-com"># Mac/Linux:</span>
+source .venv/bin/activate
+
+pip install -r requirements.txt</pre><button class="copy">Copy</button></div>
+    </div>
+    <div class="step">
+      <h4>Point CrewAI at your local model</h4>
+      <p>Both stage scripts start with this — the “brain” every agent will share:</p>
+      <div class="codebox"><pre><span class="c-kw">from</span> crewai <span class="c-kw">import</span> Agent, Task, Crew, LLM
+
+local_llm = <span class="c-fn">LLM</span>(
+    model=<span class="c-str">"ollama/llama3.2"</span>,          <span class="c-com"># format: "ollama/&lt;model-name&gt;"</span>
+    base_url=<span class="c-str">"http://localhost:11434"</span> <span class="c-com"># Ollama's default endpoint</span>
+)</pre><button class="copy">Copy</button></div>
+    </div>
+  </div>
+
+  <div class="footnav"><button class="fbtn" onclick="go('overview')">← Concepts</button><button class="fbtn" onclick="go('stage1')">Stage 1: your first agent →</button></div>
+</section>
+
+<!-- ================= STAGE 1 ================= -->
+<section class="panel" id="stage1">
+  <h2>Stage 1 — A crew of one</h2>
+  <p class="lede">One agent, one task. You'll learn the <code class="inline">Agent</code> / <code class="inline">Task</code> / <code class="inline">kickoff</code> primitives in isolation — and confirm your Ollama setup works with minimal moving parts.</p>
+
+  <h3>The code, annotated</h3>
+  <p class="prose hint">Highlighted lines hide a lesson — tap them.</p>
+
+  <div class="annotated" id="stage1code">
+    <div class="aline">explainer = Agent(</div>
+    <div class="aline hot" data-note="n1">    role="Patient Tech Explainer",</div>
+    <div class="anote" id="n1"><b>The persona mechanism.</b> role, goal and backstory are injected into the prompt on <i>every</i> call. That's the entire trick: the same llama3.2 now behaves like a patient lecturer instead of a generic chatbot.</div>
+    <div class="aline">    goal="Explain technical topics so a beginner truly understands",</div>
+    <div class="aline">    backstory="A former lecturer famous for making hard ideas feel simple...",</div>
+    <div class="aline">    llm=local_llm,</div>
+    <div class="aline hot" data-note="n2">    verbose=True,</div>
+    <div class="anote" id="n2"><b>Watch it think.</b> verbose=True prints the agent's reasoning as it works. For learning, this is the most valuable flag in the library — you see the agentic loop happen.</div>
+    <div class="aline">)</div>
+    <div class="aline">&nbsp;</div>
+    <div class="aline">explain_task = Task(</div>
+    <div class="aline hot" data-note="n3">    description="Explain the topic '{topic}' to a smart beginner...",</div>
+    <div class="anote" id="n3"><b>Template variables.</b> {topic} is filled in at run time by <code>kickoff(inputs={"topic": ...})</code> — one crew, reusable across many inputs.</div>
+    <div class="aline hot" data-note="n4">    expected_output="An analogy, an explanation, and 3 takeaways.",</div>
+    <div class="anote" id="n4"><b>The definition of done.</b> expected_output tells the agent when to stop and what shape the answer takes. Vague expected outputs are the #1 cause of rambling agents.</div>
+    <div class="aline">    agent=explainer,</div>
+    <div class="aline">)</div>
+    <div class="aline">&nbsp;</div>
+    <div class="aline hot" data-note="n5">crew = Crew(agents=[explainer], tasks=[explain_task], verbose=True)</div>
+    <div class="anote" id="n5"><b>Even one agent needs a crew.</b> The Crew is the runtime container — it wires agents to tasks and runs the show. A “crew of one” is perfectly valid.</div>
+    <div class="aline">result = crew.kickoff(inputs={"topic": "what an AI agent is"})</div>
+  </div>
+
+  <div class="codebox"><pre>python stage1_single_agent.py</pre><button class="copy">Copy</button></div>
+
+  <h3>Experiments before moving on</h3>
+  <p class="progress" data-for="exp1">0 of 3 done</p>
+  <div class="experiments" id="exp1">
+    <div class="exp"><div class="box">✓</div><p>Change the <code class="inline">inputs</code> topic to something you're curious about.</p></div>
+    <div class="exp"><div class="box">✓</div><p>Rewrite the backstory as <i>“a sarcastic pirate”</i> and rerun. <span class="why">The tone flips — that's the persona mechanism made visible.</span></p></div>
+    <div class="exp"><div class="box">✓</div><p>Replace the structured <code class="inline">expected_output</code> with just <i>“explain it”</i> and compare quality. <span class="why">Feel why the definition of done matters.</span></p></div>
+  </div>
+
+  <div class="footnav"><button class="fbtn" onclick="go('setup')">← Setup</button><button class="fbtn" onclick="go('stage2')">Stage 2: a real crew →</button></div>
+</section>
+
+<!-- ================= STAGE 2 ================= -->
+<section class="panel" id="stage2">
+  <h2>Stage 2 — A real crew</h2>
+  <p class="lede">Three specialists collaborate on an assembly line. Same model, three personas, explicit hand-offs. <span class="hint">Click each agent — or press Run — to explore the pipeline.</span></p>
+
+  <div class="pipeline" id="pipe">
+    <div class="node" data-agent="researcher"><div class="glyph">🔍</div><h4>Researcher</h4><div class="out">→ structured notes</div></div>
+    <div class="arrow"><span>context</span>➜</div>
+    <div class="node" data-agent="writer"><div class="glyph">✍️</div><h4>Writer</h4><div class="out">→ draft post</div></div>
+    <div class="arrow"><span>context</span>➜</div>
+    <div class="node" data-agent="editor"><div class="glyph">🪶</div><h4>Editor</h4><div class="out">→ final_post.md</div></div>
+  </div>
+  <div class="node-detail" id="agentDetail"></div>
+  <button class="runbtn" id="runSim">▶ Simulate the pipeline</button>
+
+  <h3>What's new here</h3>
+  <div class="prose">
+    <p><b>Division of labour.</b> All three agents run the <i>same</i> llama3.2 — only their personas differ. “Research, then write, then edit” split across focused roles usually beats one giant do-everything prompt, for the same reason it does with people: each step gets full attention and a clear standard of done.</p>
+    <p><b>Hand-offs via <code class="inline">context</code>.</b> The writing task declares <code class="inline">context=[research_task]</code>, so the researcher's notes are injected into the writer's prompt. The editor receives <i>both</i> earlier outputs. Explicit wiring — not one long chat history — is what makes the workflow predictable and debuggable.</p>
+    <p><b>Grounding.</b> The writer must use “ONLY the research notes,” and the editor verifies claims against them. This is a baby version of how real agent systems fight hallucination: one agent's output becomes another agent's source of truth.</p>
+  </div>
+
+  <div class="codebox"><pre>writing_task = Task(
+    description=<span class="c-str">"Using ONLY the research notes provided, write a ~400-word post..."</span>,
+    expected_output=<span class="c-str">"A ~400-word blog post in markdown with a title."</span>,
+    agent=writer,
+    <span class="c-kw">context</span>=[research_task],   <span class="c-com"># ← hand-off: notes flow into the writer's prompt</span>
+)
+
+crew = Crew(
+    agents=[researcher, writer, editor],
+    tasks=[research_task, writing_task, editing_task],
+    process=Process.sequential,   <span class="c-com"># assembly line, in declared order</span>
+    verbose=<span class="c-kw">True</span>,
+)</pre><button class="copy">Copy</button></div>
+
+  <div class="codebox"><pre>python stage2_multi_agent.py</pre><button class="copy">Copy</button></div>
+
+  <h3>Experiments</h3>
+  <p class="progress" data-for="exp2">0 of 4 done</p>
+  <div class="experiments" id="exp2">
+    <div class="exp"><div class="box">✓</div><p>Change the topic in <code class="inline">kickoff(inputs=...)</code>.</p></div>
+    <div class="exp"><div class="box">✓</div><p>Remove <code class="inline">context=[research_task]</code> from the writing task and rerun. <span class="why">Watch the writer invent facts instead of using the notes — the best “why context matters” lesson there is.</span></p></div>
+    <div class="exp"><div class="box">✓</div><p>Add a fourth agent — e.g. a “Skeptical Fact-Checker” between writer and editor.</p></div>
+    <div class="exp"><div class="box">✓</div><p>Make the editor output APPROVED / REJECTED, then read about CrewAI <i>Flows</i> for how to act on it.</p></div>
+  </div>
+
+  <div class="footnav"><button class="fbtn" onclick="go('stage1')">← Stage 1</button><button class="fbtn" onclick="go('next')">Where to go next →</button></div>
+</section>
+
+<!-- ================= NEXT ================= -->
+<section class="panel" id="next">
+  <h2>Where to go next</h2>
+  <p class="lede">Once both stages make sense, these are the natural next steps in CrewAI — roughly in order.</p>
+
+  <table>
+    <tr><th>Next concept</th><th>What it unlocks</th></tr>
+    <tr><td><b>Tools</b></td><td>Web search, file reading, APIs — agents start <i>acting on the world</i>, not just writing. The biggest jump in capability.</td></tr>
+    <tr><td><code>Process.hierarchical</code></td><td>A manager agent decides who does what, instead of a fixed assembly line.</td></tr>
+    <tr><td><b>Memory</b></td><td>Crews remember facts across runs.</td></tr>
+    <tr><td><b>Flows</b></td><td>Event-driven pipelines with branching logic (act on that APPROVED/REJECTED verdict).</td></tr>
+  </table>
+  <p class="prose">The <a href="https://docs.crewai.com" style="color:var(--accent-deep)">CrewAI docs</a> cover each.</p>
+
+  <h3>Troubleshooting</h3>
+  <details><summary>Connection refused / Ollama errors</summary><div class="body">The Ollama server isn't running. Run <code class="inline">ollama serve</code> in a terminal, or simply open the Ollama app.</div></details>
+  <details><summary>Responses are slow</summary><div class="body">Normal on a laptop — you're running the model on your own hardware. llama3.2 (3B) is the speed/quality sweet spot; <code class="inline">ollama pull qwen2.5:3b</code> is a good alternative.</div></details>
+  <details><summary>Output quality is underwhelming</summary><div class="body">Remember you're driving a 3-billion-parameter model. The <i>workflow</i> lessons — personas, expected outputs, context hand-offs — transfer unchanged to bigger models later. Just swap the <code class="inline">LLM(...)</code> line.</div></details>
+
+  <div class="callout green">🎓 <b>You now know the core of agentic AI:</b> an agent is a model plus a persona and a goal; a multi-agent system is division of labour plus explicit hand-offs. Everything else is elaboration.</div>
+
+  <div class="footnav"><button class="fbtn" onclick="go('stage2')">← Stage 2</button><span></span></div>
+</section>
+
+</main>
+
+<footer>CrewAI Starter · runs locally with Ollama · built for learning</footer>
+</div>
+
+<script>
+// ---------- tabs ----------
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+function go(id) {
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.panel === id));
+  panels.forEach(p => p.classList.toggle('active', p.id === id));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+tabs.forEach(t => t.addEventListener('click', () => go(t.dataset.panel)));
+
+// ---------- concept cards ----------
+const conceptInfo = {
+  agent: '<b>Agent — a team member.</b> An LLM plus a <b>role</b>, <b>goal</b> and <b>backstory</b>, injected into the prompt on every call. That persona is what makes the same model behave like a specialist. Attach a brain with <code>llm=...</code> and set <code>verbose=True</code> to watch it think.',
+  task: '<b>Task — a work ticket.</b> Instructions (<code>description</code>) plus a definition of done (<code>expected_output</code>). The expected output is doing real work: it tells the agent what “finished” looks like. Vague ones are the #1 cause of rambling agents.',
+  crew: '<b>Crew — the team.</b> Wires agents to tasks and runs the show via <code>kickoff(inputs=...)</code>. Even a single agent runs inside a crew — a “crew of one” is perfectly valid, and it’s how Stage 1 works.',
+  process: '<b>Process — the workflow.</b> <code>Process.sequential</code> runs tasks in declared order like an assembly line. <code>Process.hierarchical</code> adds a manager agent that decides who does what. Stage 2 uses sequential.',
+  context: '<b>context — the hand-off.</b> <code>context=[research_task]</code> pipes one task’s output into the next task’s prompt. Explicit wiring instead of one long chat history — predictable, debuggable, and the key to grounding.'
+};
+const detail = document.getElementById('conceptDetail');
+document.querySelectorAll('#conceptCards .card').forEach(c => {
+  c.addEventListener('click', () => {
+    const wasOpen = c.classList.contains('open');
+    document.querySelectorAll('#conceptCards .card').forEach(x => x.classList.remove('open'));
+    if (wasOpen) { detail.classList.remove('show'); return; }
+    c.classList.add('open');
+    detail.innerHTML = conceptInfo[c.dataset.key];
+    detail.classList.add('show');
+  });
+});
+
+// ---------- annotated code ----------
+document.querySelectorAll('.aline.hot').forEach(l => {
+  l.addEventListener('click', () => {
+    document.getElementById(l.dataset.note).classList.toggle('show');
+  });
+});
+
+// ---------- copy buttons ----------
+document.querySelectorAll('.codebox').forEach(box => {
+  const btn = box.querySelector('.copy');
+  btn.addEventListener('click', () => {
+    const text = box.querySelector('pre').innerText;
+    const done = () => { btn.textContent = 'Copied ✓'; btn.classList.add('done');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else { done(); }
+  });
+});
+
+// ---------- pipeline ----------
+const agentInfo = {
+  researcher: '<span class="tag">role: Research Analyst</span><span class="tag">task: research_task</span><dl><dt>Goal</dt><dd>Gather accurate, well-organised key facts about a topic.</dd><dt>Produces</dt><dd>Structured notes: a definition, how it works, real examples, common misconceptions.</dd><dt>Receives</dt><dd>Only the <code>{topic}</code> input — it starts the chain.</dd></dl>',
+  writer: '<span class="tag">role: Tech Blog Writer</span><span class="tag">context: [research_task]</span><dl><dt>Goal</dt><dd>Turn research notes into an engaging, beginner-friendly ~400-word post.</dd><dt>Receives</dt><dd>The researcher’s notes, injected via <code>context</code> — and it’s instructed to use ONLY them (grounding).</dd><dt>Produces</dt><dd>A markdown draft with a hook, one analogy, and a takeaway.</dd></dl>',
+  editor: '<span class="tag">role: Senior Editor</span><span class="tag">context: [research_task, writing_task]</span><span class="tag">output_file: final_post.md</span><dl><dt>Goal</dt><dd>Polish the draft and verify every claim appears in the research notes.</dd><dt>Receives</dt><dd>BOTH earlier outputs — notes to check against, draft to polish.</dd><dt>Produces</dt><dd>The final post plus a two-line editor’s verdict, saved to disk.</dd></dl>'
+};
+const aDetail = document.getElementById('agentDetail');
+const nodes = document.querySelectorAll('#pipe .node');
+nodes.forEach(n => {
+  n.addEventListener('click', () => {
+    const wasSel = n.classList.contains('sel');
+    nodes.forEach(x => x.classList.remove('sel'));
+    if (wasSel) { aDetail.classList.remove('show'); return; }
+    n.classList.add('sel');
+    aDetail.innerHTML = agentInfo[n.dataset.agent];
+    aDetail.classList.add('show');
+  });
+});
+
+// simulate: light up nodes in order
+document.getElementById('runSim').addEventListener('click', () => {
+  const order = ['researcher', 'writer', 'editor'];
+  nodes.forEach(x => x.classList.remove('sel'));
+  aDetail.classList.remove('show');
+  order.forEach((key, i) => {
+    setTimeout(() => {
+      nodes.forEach(x => x.classList.remove('sel'));
+      const n = document.querySelector(`#pipe .node[data-agent="${key}"]`);
+      n.classList.add('sel');
+      aDetail.innerHTML = agentInfo[key];
+      aDetail.classList.add('show');
+    }, i * 1400);
+  });
+});
+
+// ---------- experiments ----------
+document.querySelectorAll('.experiments').forEach(group => {
+  const label = document.querySelector(`.progress[data-for="${group.id}"]`);
+  const exps = group.querySelectorAll('.exp');
+  group.addEventListener('click', e => {
+    const exp = e.target.closest('.exp');
+    if (!exp) return;
+    exp.classList.toggle('done');
+    const done = group.querySelectorAll('.exp.done').length;
+    label.textContent = `${done} of ${exps.length} done` + (done === exps.length ? ' — nice! 🎉' : '');
+  });
+});
+</script>
+</body>
+</html>
